@@ -251,6 +251,9 @@ class JinjaRenderer(Renderer):
         template.stream(**context).dump(str(abs_output_path))
         yield output_path
 
+    def get_template_paths(self) -> list[Path]:
+        return get_files_in_path(config.templates_path, suffix=".jinja")
+
     def get_entry_output_path(self, template_path: Path, entry_uri: EntryURI) -> Path:
         """Gets the path where the rendered template will be saved
         Args:
@@ -280,7 +283,7 @@ class JinjaRenderer(Renderer):
         yield from self.render_template(template_path, specific_context, output_path)
 
     def render(self, context: Context, changed_files: set[Path] | None = None) -> set[Path]:
-        template_paths = get_files_in_path(config.templates_path, suffix=".jinja")
+        template_paths = self.get_template_paths()
 
         render_queue: OrderedSet = OrderedSet([])
         files_to_keep: set[Path] = set()
@@ -312,9 +315,9 @@ class JinjaRenderer(Renderer):
 
         # Process edited entries
         for entry_uri in changed_entry_uris:
-            for tp in template_paths:
-                if self.template_can_render_entry(tp, context, entry_uri):
-                    render_queue.add(("entry", tp, entry_uri))
+            for template_path in template_paths:
+                if self.template_can_render_entry(template_path, context, entry_uri):
+                    render_queue.add(("entry", template_path, entry_uri))
 
         # Process edited templates
         for template_path in changed_templates:
