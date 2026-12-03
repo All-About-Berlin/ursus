@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.1] - 2026-12-03
+
+### Changed
+
+- `JinjaRenderer` is more modular, with an overridable `get_template_paths()` method
+
 ## [1.7.0] - 2026-09-23
 
 ### Changed
